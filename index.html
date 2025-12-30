@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Prompt-a-Selfie (Elementary) — Art & Pictures</title>
+  <style>
+    :root{
+      /* Design brief variables */
+      --primary-300:#F9C97A; --primary-500:#F4A329; --primary-700:#B45309;
+      --secondary-300:#7EDAD6; --secondary-500:#2BB6B4; --secondary-700:#0F766E;
+      --accent-300:#F49DB8; --accent-500:#E8467B; --accent-700:#A61E4D;
+      --bg:#FFF7F2; --surface:#FFFFFF; --surface-alt:#F5F7FA; --border:#E6E9EF;
+      --text:#1F2937; --text-2:#4B5563; --text-muted:#6B7280; --text-inverse:#FFFFFF;
+      --success:#2F9E44; --warning:#F59F00; --error:#D92D20; --info:#2563EB;
+
+      --shadow: 0 4px 14px rgba(17,24,39,0.08);
+      --radius-card: 16px;
+      --radius-pill: 9999px;
+
+      --font: "Inter","Nunito",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+
+      --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px;
+      --focus: 0 0 0 2px var(--secondary-500);
+      --t: 180ms ease;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 10% 0%, rgba(244,163,41,0.18), transparent 60%),
+                  radial-gradient(1000px 600px at 90% 10%, rgba(43,182,180,0.18), transparent 55%),
+                  var(--bg);
+    }
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding: var(--s-5);
+    }
+
+    header{
+      display:flex;
+      flex-wrap:wrap;
+      gap: var(--s-4);
+      align-items:flex-end;
+      justify-content:space-between;
+      margin-bottom: var(--s-4);
+    }
+    h1{
+      font-size:32px;
+      line-height:1.1;
+      margin:0;
+      letter-spacing:-0.02em;
+    }
+    .sub{
+      margin: var(--s-2) 0 0;
+      color:var(--text-2);
+      font-size:16px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: var(--s-2);
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.65);
+      box-shadow: var(--shadow);
+      color:var(--text-2);
+      font-size:14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--s-4);
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      background: var(--surface);
+      border:1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      padding: var(--s-4);
+    }
+
+    .card h2{
+      font-size:24px;
+      margin:0 0 var(--s-2);
+      letter-spacing:-0.01em;
+    }
+    .muted{color:var(--text-muted)}
+    .small{font-size:14px}
+
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      gap: var(--s-2);
+      align-items:center;
+    }
+
+    .btn{
+      appearance:none;
+      border:0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      cursor:pointer;
+      transition: filter var(--t), transform var(--t), box-shadow var(--t);
+      user-select:none;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: var(--primary-700);
+      color: var(--text-inverse);
+      box-shadow: var(--shadow);
+    }
+    .btn.primary:hover{filter: brightness(0.95)}
+    .btn.ghost{
+      background: transparent;
+      color: var(--primary-700);
+      border:1px solid var(--primary-300);
+    }
+    .btn.ghost:hover{background: rgba(249,201,122,0.24)}
+    .btn.danger{
+      background: rgba(217,45,32,0.08);
+      color: var(--error);
+      border:1px solid rgba(217,45,32,0.22);
+    }
+
+    select, input[type="text"]{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: var(--surface-alt);
+      font: inherit;
+      color: var(--text);
+      transition: box-shadow var(--t), border-color var(--t);
+    }
+    select:focus, input[type="text"]:focus{
+      outline:none;
+      box-shadow: var(--focus);
+      border-color: var(--secondary-500);
+      background: var(--surface);
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-3);
+      margin-top: var(--s-3);
+    }
+    @media (max-width: 980px){
+      .formGrid{grid-template-columns: 1fr}
+    }
+
+    .field label{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: var(--s-2);
+      margin-bottom: var(--s-1);
+      font-weight:600;
+      font-size:14px;
+      color: var(--text-2);
+    }
+    .tag{
+      font-weight:600;
+      font-size:12px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      border:1px solid var(--border);
+      color: var(--text-muted);
+      background: rgba(245,247,250,0.9);
+      white-space:nowrap;
+    }
+
+    .canvasWrap{
+      display:grid;
+      gap: var(--s-3);
+    }
+    canvas{
+      width:100%;
+      height:auto;
+      aspect-ratio: 1/1;
+      border-radius: var(--radius-card);
+      border:1px solid var(--border);
+      background: var(--surface-alt);
+      box-shadow: var(--shadow);
+    }
+
+    .modeRow{
+      display:flex;
+      gap: var(--s-2);
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: var(--s-2);
+    }
+    .toggle{
+      display:flex; align-items:center; gap: var(--s-2);
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      border:1px solid var(--border);
+      background: rgba(245,247,250,0.8);
+    }
+    .toggle input{transform: translateY(1px)}
+    .out{
+      padding: var(--s-3);
+      border-radius: 12px;
+      border:1px dashed var(--border);
+      background: rgba(245,247,250,0.75);
+      color: var(--text-2);
+      min-height: 56px;
+      white-space: pre-wrap;
+    }
+
+    .note{
+      margin-top: var(--s-3);
+      padding: var(--s-3);
+      border-radius: 12px;
+      border:1px solid rgba(43,182,180,0.35);
+      background: rgba(126,218,214,0.16);
+      color: var(--text-2);
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.8);
+      border:1px solid var(--border);
+      color: var(--text-2);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Prompt-a-Selfie</h1>
+        <p class="sub">Unit 7A vibe app: students choose language → the avatar updates → download → classmates “decode” the choices.</p>
+      </div>
+      <div class="pill" title="Offline & safe: no logins, no saving student data, no internet needed.">
+        <strong>Offline</strong> · 1 file · Download PNG
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: controls -->
+      <section class="card" aria-label="Prompts">
+        <h2>Choose your prompts</h2>
+        <p class="muted small">Students select one statement from each category. The “selfie” updates instantly.</p>
+
+        <div class="row" style="margin-top: var(--s-3);">
+          <button class="btn primary" id="btnRandom">Randomize</button>
+          <button class="btn ghost" id="btnReset">Reset</button>
+          <button class="btn ghost" id="btnDownload">Download selfie (PNG)</button>
+          <button class="btn ghost" id="btnCopy">Copy choices</button>
+        </div>
+
+        <div class="note small">
+          <strong>Teacher tip:</strong> For a fast “decoding game”, turn on <span class="kbd">Hide choices</span>, project the selfie, and students say:
+          <em>“I think you chose… / You are wearing… / The background is…”</em>
+        </div>
+
+        <div class="formGrid" id="formGrid" aria-label="Prompt categories"></div>
+
+        <div class="modeRow">
+          <label class="toggle" title="Hides the dropdowns' selected text on the right so students must guess.">
+            <input type="checkbox" id="hideChoices">
+            <span><strong>Hide choices</strong> (decoding mode)</span>
+          </label>
+
+          <label class="toggle" title="If ON, the app shows the choices below the selfie.">
+            <input type="checkbox" id="showSummary" checked>
+            <span><strong>Show summary</strong></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- RIGHT: canvas -->
+      <section class="card" aria-label="Selfie preview">
+        <h2>Your selfie</h2>
+        <p class="muted small">This is an illustrated “selfie-style” avatar (safe for class). Download it and swap with a partner.</p>
+
+        <div class="canvasWrap">
+          <canvas id="avatar" width="768" height="768" aria-label="Avatar canvas"></canvas>
+
+          <div id="summaryWrap">
+            <div class="row" style="justify-content:space-between; align-items:flex-end;">
+              <strong>Choices</strong>
+              <span class="tag" id="decodeHint">Ready to decode</span>
+            </div>
+            <div class="out" id="summary" aria-live="polite"></div>
+          </div>
+
+          <div class="note small">
+            <strong>Privacy:</strong> This app does not use the camera and does not store personal data. Students are creating an avatar, not a real selfie.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * TEACHER EDIT ZONE
+     * Change the language here.
+     ***********************/
+    const DB = [
+      { id:"mood", label:"1. Mood / Feeling", tag:"Face", options:[
+        "I am happy.","I am sad.","I am angry."
+      ]},
+      { id:"energy", label:"2. Energy / State", tag:"Face", options:[
+        "I am relaxed.","I am tired.","I am excited."
+      ]},
+      { id:"hairColor", label:"3. Hair colour", tag:"Hair", options:[
+        "I have blonde hair.","I have brown hair.","I have black hair."
+      ]},
+      { id:"hairStyle", label:"4. Hair style", tag:"Hair", options:[
+        "I have short hair.","I have long hair.","I have curly hair."
+      ]},
+      { id:"eyes", label:"5. Eyes", tag:"Face", options:[
+        "I have big eyes.","I have small eyes.","I have sleepy eyes."
+      ]},
+      { id:"mouth", label:"6. Mouth / Expression", tag:"Face", options:[
+        "I am smiling.","I am not smiling.","I have a big smile."
+      ]},
+      { id:"glasses", label:"7. Glasses", tag:"Style", options:[
+        "I am wearing glasses.","I am wearing sunglasses.","I am not wearing glasses."
+      ]},
+      { id:"accessories", label:"8. Accessories", tag:"Style", options:[
+        "I am wearing headphones.","I am wearing a hat.","I am not wearing accessories."
+      ]},
+      { id:"clothes", label:"9. Clothes", tag:"Clothes", options:[
+        "I am wearing a T-shirt.","I am wearing a hoodie.","I am wearing a jacket."
+      ]},
+      { id:"colors", label:"10. Colours / Style", tag:"Style", options:[
+        "I like bright colours.","I like dark colours.","I like simple colours."
+      ]},
+      { id:"background", label:"11. Background", tag:"Photo", options:[
+        "The background is light.","The background is dark.","The background is colourful."
+      ]},
+      { id:"filter", label:"12. Filter / Look", tag:"Photo", options:[
+        "The picture is black and white.","The picture is colourful.","The picture is normal."
+      ]},
+      { id:"pose", label:"13. Pose", tag:"Photo", options:[
+        "I am looking at the camera.","I am looking left.","I am looking right."
+      ]},
+      { id:"detail", label:"14. Extra face detail", tag:"Face", options:[
+        "I have freckles.","I have red cheeks.","I have no face details."
+      ]},
+      { id:"sticker", label:"15. Sticker / Decoration", tag:"Photo", options:[
+        "There is a star on the picture.","There is a heart on the picture.","There is no sticker."
+      ]},
+    ];
+
+    /***********************
+     * App state
+     ***********************/
+    const state = {
+      // base avatar: 0=boy, 1=girl (we keep it simple: hair/face differences)
+      base: 0,
+      selections: {}, // DB id -> option index
+    };
+
+    // Defaults: pick the first option in each category
+    for (const item of DB) state.selections[item.id] = 0;
+
+    /***********************
+     * UI rendering
+     ***********************/
+    const formGrid = document.getElementById("formGrid");
+    const summaryEl = document.getElementById("summary");
+    const summaryWrap = document.getElementById("summaryWrap");
+    const decodeHint = document.getElementById("decodeHint");
+    const hideChoices = document.getElementById("hideChoices");
+    const showSummary = document.getElementById("showSummary");
+
+    function makeField(item){
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+
+      const label = document.createElement("label");
+      label.innerHTML = `<span>${item.label}</span> <span class="tag">${item.tag}</span>`;
+
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", item.label);
+      item.options.forEach((opt, idx) => {
+        const o = document.createElement("option");
+        o.value = String(idx);
+        o.textContent = opt;
+        select.appendChild(o);
+      });
+      select.value = String(state.selections[item.id]);
+
+      select.addEventListener("change", () => {
+        state.selections[item.id] = Number(select.value);
+        draw();
+        updateSummary();
+      });
+
+      wrap.appendChild(label);
+      wrap.appendChild(select);
+      return { wrap, select };
+    }
+
+    // Add a base selector as the first field (boy/girl)
+    function addBaseSelector(){
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+
+      const label = document.createElement("label");
+      label.innerHTML = `<span>Base avatar</span> <span class="tag">Boy / Girl</span>`;
+
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Base avatar");
+      ["Boy (face)","Girl (face)"].forEach((t,i)=>{
+        const o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = t;
+        select.appendChild(o);
+      });
+      select.value = String(state.base);
+
+      select.addEventListener("change", () => {
+        state.base = Number(select.value);
+        draw();
+        updateSummary();
+      });
+
+      wrap.appendChild(label);
+      wrap.appendChild(select);
+      formGrid.appendChild(wrap);
+
+      // Keep a handle if we ever need it
+      return select;
+    }
+
+    const selectHandles = {};
+    function renderForm(){
+      formGrid.innerHTML = "";
+      addBaseSelector();
+      for (const item of DB){
+        const {wrap, select} = makeField(item);
+        selectHandles[item.id] = select;
+        formGrid.appendChild(wrap);
+      }
+    }
+
+    /***********************
+     * Summary (for decoding)
+     ***********************/
+    function updateSummary(){
+      summaryWrap.style.display = showSummary.checked ? "block" : "none";
+
+      const lines = [];
+      lines.push(`Base: ${state.base === 0 ? "Boy" : "Girl"}`);
+      for (const item of DB){
+        const idx = state.selections[item.id];
+        const text = item.options[idx];
+        if (hideChoices.checked){
+          lines.push(`${item.label}: ???`);
+        } else {
+          lines.push(`${item.label}: ${text}`);
+        }
+      }
+      summaryEl.textContent = lines.join("\n");
+
+      decodeHint.textContent = hideChoices.checked ? "Decoding mode: ON" : "Decoding mode: OFF";
+    }
+
+    hideChoices.addEventListener("change", updateSummary);
+    showSummary.addEventListener("change", updateSummary);
+
+    /***********************
+     * Drawing (Canvas)
+     * Illustrated style, consistent anchors, safe for any combo.
+     ***********************/
+    const canvas = document.getElementById("avatar");
+    const ctx = canvas.getContext("2d");
+
+    function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+
+    function bgColorFromChoice(){
+      const bgIdx = state.selections.background;
+      // light / dark / colourful
+      if (bgIdx === 0) return { type:"solid", value:"#F5F7FA" };
+      if (bgIdx === 1) return { type:"solid", value:"#1F2937" };
+      // colourful: soft gradient
+      return { type:"gradient" };
+    }
+
+    function filterMode(){
+      const idx = state.selections.filter;
+      // 0=black&white, 1=colourful, 2=normal
+      return idx;
+    }
+
+    function paletteFromStyle(){
+      // Based on "Colours / Style" choice:
+      const idx = state.selections.colors;
+      // bright / dark / simple
+      if (idx === 0) return { accent:"#E8467B", secondary:"#2BB6B4", warm:"#F4A329" };
+      if (idx === 1) return { accent:"#A61E4D", secondary:"#0F766E", warm:"#B45309" };
+      return { accent:"#6B7280", secondary:"#4B5563", warm:"#B45309" };
+    }
+
+    function hairColor(){
+      const idx = state.selections.hairColor; // blonde/brown/black
+      if (idx === 0) return "#E8C27A";
+      if (idx === 1) return "#7A4A2A";
+      return "#1F2937";
+    }
+
+    function mood(){
+      return state.selections.mood; // happy/sad/angry
+    }
+    function energy(){
+      return state.selections.energy; // relaxed/tired/excited
+    }
+    function eyesChoice(){
+      return state.selections.eyes; // big/small/sleepy
+    }
+    function mouthChoice(){
+      return state.selections.mouth; // smiling/not/big smile
+    }
+
+    function poseOffset(){
+      const idx = state.selections.pose; // camera/left/right
+      if (idx === 1) return {dx:-18, rot:-0.05}; // looking left
+      if (idx === 2) return {dx:18, rot:0.05};  // looking right
+      return {dx:0, rot:0};
+    }
+
+    function drawBackground(){
+      const bg = bgColorFromChoice();
+      if (bg.type === "solid"){
+        ctx.fillStyle = bg.value;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+      } else {
+        const g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+        g.addColorStop(0, "rgba(244,163,41,0.35)");
+        g.addColorStop(0.5, "rgba(43,182,180,0.30)");
+        g.addColorStop(1, "rgba(232,70,123,0.30)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        // subtle blobs for "art & pictures" vibe
+        for (let i=0;i<10;i++){
+          const r = 40 + Math.random()*90;
+          const x = Math.random()*canvas.width;
+          const y = Math.random()*canvas.height;
+          ctx.beginPath();
+          ctx.arc(x,y,r,0,Math.PI*2);
+          ctx.fillStyle = `rgba(255,255,255,${0.08 + Math.random()*0.06})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawFrame(){
+      // simple photo border
+      ctx.save();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "rgba(31,41,55,0.08)";
+      roundRect(ctx, 18, 18, canvas.width-36, canvas.height-36, 26);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawFace(){
+      const {dx, rot} = poseOffset();
+      const centerX = canvas.width/2 + dx;
+      const centerY = canvas.height/2 - 30;
+
+      const skin = "#F2C9A5"; // friendly neutral; could be edited later if you want a selector
+      const shadow = "rgba(31,41,55,0.10)";
+      const outline = "rgba(31,41,55,0.08)";
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(rot);
+
+      // head shadow
+      ctx.beginPath();
+      ctx.ellipse(6, 18, 220, 250, 0, 0, Math.PI*2);
+      ctx.fillStyle = shadow;
+      ctx.fill();
+
+      // head
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 220, 250, 0, 0, Math.PI*2);
+      ctx.fillStyle = skin;
+      ctx.fill();
+
+      // soft outline
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = outline;
+      ctx.stroke();
+
+      // neck
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(-70, 200, 140, 110, 40) : roundRect(ctx, -70, 200, 140, 110, 40);
+      ctx.fillStyle = skin;
+      ctx.fill();
+
+      // ears
+      for (const side of [-1,1]){
+        ctx.beginPath();
+        ctx.ellipse(220*side, 20, 38, 55, 0, 0, Math.PI*2);
+        ctx.fillStyle = skin;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = outline;
+        ctx.stroke();
+      }
+
+      // hair
+      drawHair(ctx);
+
+      // eyebrows + eyes + mouth + cheeks + freckles
+      drawEyebrows(ctx);
+      drawEyes(ctx);
+      drawMouth(ctx);
+      drawDetails(ctx);
+
+      // glasses
+      drawGlasses(ctx);
+
+      // hat/headphones (accessories)
+      drawAccessories(ctx);
+
+      // clothes
+      ctx.restore();
+      drawClothes(centerX, centerY, rot);
+
+      // sticker on top (outside face rotation for stable placement)
+      drawSticker();
+    }
+
+    function drawHair(ctxLocal){
+      const style = state.selections.hairStyle; // short/long/curly
+      const baseIsGirl = (state.base === 1);
+      const color = hairColor();
+
+      // Hair cap (common)
+      ctxLocal.save();
+      ctxLocal.fillStyle = color;
+
+      // top hair shape
+      ctxLocal.beginPath();
+      ctxLocal.moveTo(-200, -110);
+      ctxLocal.quadraticCurveTo(-140, -240, 0, -245);
+      ctxLocal.quadraticCurveTo(140, -240, 200, -110);
+      ctxLocal.quadraticCurveTo(160, -180, 90, -150);
+      ctxLocal.quadraticCurveTo(20, -120, -60, -150);
+      ctxLocal.quadraticCurveTo(-140, -190, -200, -110);
+      ctxLocal.closePath();
+      ctxLocal.fill();
+
+      // Style variations
+      if (style === 0){ // short
+        ctxLocal.beginPath();
+        ctxLocal.moveTo(-205, -90);
+        ctxLocal.quadraticCurveTo(-170, -40, -135, -10);
+        ctxLocal.quadraticCurveTo(-150, -40, -145, -80);
+        ctxLocal.closePath();
+        ctxLocal.fill();
+
+        ctxLocal.beginPath();
+        ctxLocal.moveTo(205, -90);
+        ctxLocal.quadraticCurveTo(170, -40, 135, -10);
+        ctxLocal.quadraticCurveTo(150, -40, 145, -80);
+        ctxLocal.closePath();
+        ctxLocal.fill();
+      } else if (style === 1){ // long
+        ctxLocal.beginPath();
+        ctxLocal.moveTo(-205, -80);
+        ctxLocal.quadraticCurveTo(-240, 50, -205, 190);
+        ctxLocal.quadraticCurveTo(-160, 250, -120, 240);
+        ctxLocal.quadraticCurveTo(-160, 120, -150, -10);
+        ctxLocal.closePath();
+        ctxLocal.fill();
+
+        ctxLocal.beginPath();
+        ctxLocal.moveTo(205, -80);
+        ctxLocal.quadraticCurveTo(240, 50, 205, 190);
+        ctxLocal.quadraticCurveTo(160, 250, 120, 240);
+        ctxLocal.quadraticCurveTo(160, 120, 150, -10);
+        ctxLocal.closePath();
+        ctxLocal.fill();
+      } else { // curly
+        for (let i=0;i<10;i++){
+          const x = -170 + i*38;
+          const y = -150 + (i%2)*10;
+          ctxLocal.beginPath();
+          ctxLocal.arc(x, y, 34, 0, Math.PI*2);
+          ctxLocal.fill();
+        }
+        // side curls
+        for (const side of [-1,1]){
+          for (let j=0;j<5;j++){
+            ctxLocal.beginPath();
+            ctxLocal.arc(195*side, -40 + j*55, 28, 0, Math.PI*2);
+            ctxLocal.fill();
+          }
+        }
+      }
+
+      // subtle highlight for nicer look
+      ctxLocal.globalAlpha = 0.10;
+      ctxLocal.fillStyle = "#FFFFFF";
+      ctxLocal.beginPath();
+      ctxLocal.ellipse(-60, -185, 90, 55, -0.4, 0, Math.PI*2);
+      ctxLocal.fill();
+      ctxLocal.globalAlpha = 1;
+
+      // Slightly different hairline for boy/girl base (tiny difference)
+      if (!baseIsGirl){
+        ctxLocal.globalAlpha = 0.20;
+        ctxLocal.fillStyle = "#000";
+        ctxLocal.beginPath();
+        ctxLocal.ellipse(0, -210, 150, 45, 0, 0, Math.PI*2);
+        ctxLocal.fill();
+        ctxLocal.globalAlpha = 1;
+      }
+
+      ctxLocal.restore();
+    }
+
+    function drawEyebrows(ctxLocal){
+      const m = mood(); // 0 happy, 1 sad, 2 angry
+      const e = energy(); // 0 relaxed, 1 tired, 2 excited
+      const browColor = "rgba(31,41,55,0.75)";
+
+      let tiltL = 0, tiltR = 0;
+      if (m === 2){ tiltL = 0.45; tiltR = -0.45; } // angry
+      else if (m === 1){ tiltL = -0.25; tiltR = 0.25; } // sad
+      else { tiltL = 0.10; tiltR = -0.10; } // happy
+
+      // excited: slightly higher brows
+      let y = -70;
+      if (e === 2) y = -82;
+      if (e === 1) y = -62;
+
+      for (const side of [-1, 1]){
+        const tilt = side === -1 ? tiltL : tiltR;
+        ctxLocal.save();
+        ctxLocal.translate(75*side, y);
+        ctxLocal.rotate(tilt);
+        ctxLocal.lineWidth = 14;
+        ctxLocal.lineCap = "round";
+        ctxLocal.strokeStyle = browColor;
+        ctxLocal.beginPath();
+        ctxLocal.moveTo(-55, 0);
+        ctxLocal.lineTo(55, 0);
+        ctxLocal.stroke();
+        ctxLocal.restore();
+      }
+    }
+
+    function drawEyes(ctxLocal){
+      const choice = eyesChoice(); // big/small/sleepy
+      const e = energy();
+      const eyeWhite = "#FFFFFF";
+      const iris = "rgba(15,118,110,0.85)";
+      const pupil = "rgba(31,41,55,0.90)";
+
+      let w = 70, h = 48;
+      if (choice === 0){ w=80; h=55; }       // big
+      if (choice === 1){ w=60; h=40; }       // small
+      if (choice === 2){ w=70; h=36; }       // sleepy
+
+      let y = 0;
+      if (e === 1) y = 6; // tired: slightly lower
+      if (e === 2) y = -4;
+
+      for (const side of [-1, 1]){
+        const cx = 85*side;
+        const cy = -20 + y;
+
+        // white
+        ctxLocal.beginPath();
+        ctxLocal.ellipse(cx, cy, w, h, 0, 0, Math.PI*2);
+        ctxLocal.fillStyle = eyeWhite;
+        ctxLocal.fill();
+
+        // iris
+        ctxLocal.beginPath();
+        ctxLocal.arc(cx + (side===-1? -6: 6), cy + 4, 22, 0, Math.PI*2);
+        ctxLocal.fillStyle = iris;
+        ctxLocal.fill();
+
+        // pupil
+        ctxLocal.beginPath();
+        ctxLocal.arc(cx + (side===-1? -6: 6), cy + 4, 10, 0, Math.PI*2);
+        ctxLocal.fillStyle = pupil;
+        ctxLocal.fill();
+
+        // highlight
+        ctxLocal.beginPath();
+        ctxLocal.arc(cx + (side===-1? -15: -3), cy - 2, 6, 0, Math.PI*2);
+        ctxLocal.fillStyle = "rgba(255,255,255,0.85)";
+        ctxLocal.fill();
+
+        // eyelid line (sleepy/tired)
+        if (choice === 2 || e === 1){
+          ctxLocal.lineWidth = 10;
+          ctxLocal.lineCap = "round";
+          ctxLocal.strokeStyle = "rgba(31,41,55,0.35)";
+          ctxLocal.beginPath();
+          ctxLocal.moveTo(cx - w*0.7, cy - h*0.2);
+          ctxLocal.quadraticCurveTo(cx, cy - h*0.6, cx + w*0.7, cy - h*0.2);
+          ctxLocal.stroke();
+        }
+      }
+
+      // nose (simple)
+      ctxLocal.lineWidth = 10;
+      ctxLocal.lineCap = "round";
+      ctxLocal.strokeStyle = "rgba(31,41,55,0.18)";
+      ctxLocal.beginPath();
+      ctxLocal.moveTo(0, 20);
+      ctxLocal.quadraticCurveTo(10, 55, 0, 70);
+      ctxLocal.stroke();
+    }
+
+    function drawMouth(ctxLocal){
+      const m = mouthChoice(); // smiling / not smiling / big smile
+      const moodIdx = mood(); // happy/sad/angry affects curve slightly
+      const lip = "rgba(166,30,77,0.55)";
+
+      let y = 135;
+      let width = 140;
+      let curve = 0.55;
+
+      if (m === 1){ // not smiling
+        curve = 0.05;
+      }
+      if (m === 2){ // big smile
+        width = 170;
+        curve = 0.75;
+      }
+
+      // mood modifies
+      if (moodIdx === 1) curve -= 0.35; // sad
+      if (moodIdx === 2) curve -= 0.15; // angry
+
+      ctxLocal.save();
+      ctxLocal.lineWidth = 16;
+      ctxLocal.lineCap = "round";
+      ctxLocal.strokeStyle = lip;
+
+      ctxLocal.beginPath();
+      ctxLocal.moveTo(-width/2, y);
+      ctxLocal.quadraticCurveTo(0, y + curve*60, width/2, y);
+      ctxLocal.stroke();
+
+      // little teeth hint only for big smile
+      if (m === 2 && curve > 0.25){
+        ctxLocal.globalAlpha = 0.55;
+        ctxLocal.fillStyle = "rgba(255,255,255,0.9)";
+        ctxLocal.beginPath();
+        ctxLocal.roundRect ? ctxLocal.roundRect(-60, y-10, 120, 26, 10) : roundRect(ctxLocal, -60, y-10, 120, 26, 10);
+        ctxLocal.fill();
+      }
+
+      ctxLocal.restore();
+    }
+
+    function drawDetails(ctxLocal){
+      const d = state.selections.detail; // freckles / red cheeks / no
+      // cheeks
+      if (d === 1){
+        for (const side of [-1, 1]){
+          ctxLocal.beginPath();
+          ctxLocal.ellipse(130*side, 85, 55, 35, 0, 0, Math.PI*2);
+          ctxLocal.fillStyle = "rgba(232,70,123,0.22)";
+          ctxLocal.fill();
+        }
+      }
+      // freckles
+      if (d === 0){
+        ctxLocal.fillStyle = "rgba(122,74,42,0.35)";
+        for (const side of [-1, 1]){
+          for (let i=0;i<10;i++){
+            const x = (55 + Math.random()*85)*side;
+            const y = 55 + Math.random()*55;
+            ctxLocal.beginPath();
+            ctxLocal.arc(x, y, 3 + Math.random()*2.2, 0, Math.PI*2);
+            ctxLocal.fill();
+          }
+        }
+      }
+    }
+
+    function drawGlasses(ctxLocal){
+      const g = state.selections.glasses; // glasses / sunglasses / not
+      if (g === 2) return;
+
+      ctxLocal.save();
+      const stroke = g === 1 ? "rgba(31,41,55,0.55)" : "rgba(31,41,55,0.40)";
+      const lensFill = g === 1 ? "rgba(31,41,55,0.30)" : "rgba(255,255,255,0.18)";
+      const w = 120, h = 80;
+
+      ctxLocal.lineWidth = 10;
+      ctxLocal.strokeStyle = stroke;
+
+      for (const side of [-1, 1]){
+        ctxLocal.beginPath();
+        ctxLocal.roundRect ? ctxLocal.roundRect(85*side - (w/2), -60, w, h, 24) : roundRect(ctxLocal, 85*side - (w/2), -60, w, h, 24);
+        ctxLocal.fillStyle = lensFill;
+        ctxLocal.fill();
+        ctxLocal.stroke();
+      }
+
+      // bridge
+      ctxLocal.lineCap = "round";
+      ctxLocal.beginPath();
+      ctxLocal.moveTo(-20, -25);
+      ctxLocal.lineTo(20, -25);
+      ctxLocal.stroke();
+
+      ctxLocal.restore();
+    }
+
+    function drawAccessories(ctxLocal){
+      const a = state.selections.accessories; // headphones / hat / none
+      if (a === 2) return;
+
+      ctxLocal.save();
+      const pal = paletteFromStyle();
+
+      if (a === 0){
+        // headphones band
+        ctxLocal.lineWidth = 22;
+        ctxLocal.lineCap = "round";
+        ctxLocal.strokeStyle = "rgba(31,41,55,0.35)";
+        ctxLocal.beginPath();
+        ctxLocal.arc(0, -75, 235, Math.PI*1.05, Math.PI*1.95);
+        ctxLocal.stroke();
+
+        // ear cups
+        for (const side of [-1,1]){
+          ctxLocal.beginPath();
+          ctxLocal.roundRect ? ctxLocal.roundRect(215*side-30, -15, 60, 110, 30) : roundRect(ctxLocal, 215*side-30, -15, 60, 110, 30);
+          ctxLocal.fillStyle = "rgba(31,41,55,0.30)";
+          ctxLocal.fill();
+          ctxLocal.lineWidth = 8;
+          ctxLocal.strokeStyle = "rgba(31,41,55,0.25)";
+          ctxLocal.stroke();
+        }
+      }
+
+      if (a === 1){
+        // hat
+        ctxLocal.fillStyle = `rgba(43,182,180,0.55)`;
+        ctxLocal.beginPath();
+        ctxLocal.moveTo(-210, -135);
+        ctxLocal.quadraticCurveTo(0, -250, 210, -135);
+        ctxLocal.quadraticCurveTo(140, -170, 0, -175);
+        ctxLocal.quadraticCurveTo(-140, -170, -210, -135);
+        ctxLocal.closePath();
+        ctxLocal.fill();
+
+        // brim
+        ctxLocal.fillStyle = "rgba(31,41,55,0.12)";
+        ctxLocal.beginPath();
+        ctxLocal.ellipse(0, -120, 210, 40, 0, 0, Math.PI*2);
+        ctxLocal.fill();
+
+        // little badge
+        ctxLocal.fillStyle = `rgba(232,70,123,0.55)`;
+        ctxLocal.beginPath();
+        ctxLocal.roundRect ? ctxLocal.roundRect(-40, -170, 80, 44, 16) : roundRect(ctxLocal, -40, -170, 80, 44, 16);
+        ctxLocal.fill();
+      }
+
+      ctxLocal.restore();
+    }
+
+    function drawClothes(centerX, centerY, rot){
+      const c = state.selections.clothes; // t-shirt/hoodie/jacket
+      const pal = paletteFromStyle();
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(rot);
+
+      const topY = 260;
+
+      // shoulders base
+      ctx.beginPath();
+      ctx.ellipse(0, topY+140, 320, 220, 0, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(31,41,55,0.06)";
+      ctx.fill();
+
+      // clothing colors depend on "Colours / Style"
+      let main = pal.secondary;
+      let accent = pal.warm;
+      if (state.selections.colors === 1){ main = "#1F2937"; accent = "#B45309"; }
+      if (state.selections.colors === 2){ main = "#6B7280"; accent = "#4B5563"; }
+
+      if (c === 0){
+        // T-shirt
+        ctx.fillStyle = main;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-280, topY+50, 560, 320, 90) : roundRect(ctx, -280, topY+50, 560, 320, 90);
+        ctx.fill();
+
+        // collar
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.beginPath();
+        ctx.ellipse(0, topY+90, 120, 70, 0, 0, Math.PI*2);
+        ctx.fill();
+      } else if (c === 1){
+        // Hoodie
+        ctx.fillStyle = main;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-300, topY+40, 600, 340, 110) : roundRect(ctx, -300, topY+40, 600, 340, 110);
+        ctx.fill();
+
+        // hood
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.beginPath();
+        ctx.ellipse(0, topY+55, 220, 160, 0, 0, Math.PI*2);
+        ctx.fill();
+
+        // strings
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-40, topY+110); ctx.lineTo(-40, topY+210);
+        ctx.moveTo(40, topY+110);  ctx.lineTo(40, topY+210);
+        ctx.stroke();
+      } else {
+        // Jacket
+        ctx.fillStyle = main;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-320, topY+40, 640, 360, 120) : roundRect(ctx, -320, topY+40, 640, 360, 120);
+        ctx.fill();
+
+        // opening
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-18, topY+60, 36, 330, 18) : roundRect(ctx, -18, topY+60, 36, 330, 18);
+        ctx.fill();
+
+        // lapels
+        ctx.fillStyle = "rgba(255,255,255,0.10)";
+        ctx.beginPath();
+        ctx.moveTo(-240, topY+60);
+        ctx.quadraticCurveTo(-90, topY+120, -20, topY+200);
+        ctx.quadraticCurveTo(-80, topY+80, -240, topY+60);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(240, topY+60);
+        ctx.quadraticCurveTo(90, topY+120, 20, topY+200);
+        ctx.quadraticCurveTo(80, topY+80, 240, topY+60);
+        ctx.closePath();
+        ctx.fill();
+
+        // badge
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(140, topY+120, 110, 46, 18) : roundRect(ctx, 140, topY+120, 110, 46, 18);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSticker(){
+      const s = state.selections.sticker; // star/heart/no
+      if (s === 2) return;
+
+      const x = canvas.width - 170;
+      const y = 170;
+
+      ctx.save();
+      ctx.translate(x,y);
+
+      // sticker background circle
+      ctx.beginPath();
+      ctx.arc(0,0,85,0,Math.PI*2);
+      ctx.fillStyle = "rgba(255,255,255,0.70)";
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(31,41,55,0.10)";
+      ctx.stroke();
+
+      if (s === 0){
+        // star
+        ctx.fillStyle = "rgba(244,163,41,0.95)";
+        starPath(ctx, 0,0, 44, 20, 5);
+        ctx.fill();
+      } else {
+        // heart
+        ctx.fillStyle = "rgba(232,70,123,0.92)";
+        heartPath(ctx, 0, 8, 48);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function starPath(c, x, y, outerR, innerR, points){
+      c.beginPath();
+      let angle = -Math.PI/2;
+      const step = Math.PI / points;
+      c.moveTo(x + Math.cos(angle)*outerR, y + Math.sin(angle)*outerR);
+      for (let i=0;i<points;i++){
+        angle += step;
+        c.lineTo(x + Math.cos(angle)*innerR, y + Math.sin(angle)*innerR);
+        angle += step;
+        c.lineTo(x + Math.cos(angle)*outerR, y + Math.sin(angle)*outerR);
+      }
+      c.closePath();
+    }
+
+    function heartPath(c, x, y, size){
+      c.beginPath();
+      const top = y - size*0.25;
+      c.moveTo(x, y + size*0.45);
+      c.bezierCurveTo(x - size*0.9, y + size*0.05, x - size*0.6, top, x, y + size*0.15);
+      c.bezierCurveTo(x + size*0.6, top, x + size*0.9, y + size*0.05, x, y + size*0.45);
+      c.closePath();
+    }
+
+    function applyFilter(){
+      const mode = filterMode(); // 0 bw, 1 colourful, 2 normal
+      if (mode === 2) return;
+
+      const img = ctx.getImageData(0,0,canvas.width,canvas.height);
+      const d = img.data;
+
+      for (let i=0;i<d.length;i+=4){
+        const r = d[i], g = d[i+1], b = d[i+2];
+        const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+
+        if (mode === 0){
+          // black & white
+          d[i] = d[i+1] = d[i+2] = lum;
+        } else if (mode === 1){
+          // colourful: mild saturation boost
+          const avg = (r+g+b)/3;
+          d[i]   = clamp(avg + (r-avg)*1.18, 0, 255);
+          d[i+1] = clamp(avg + (g-avg)*1.18, 0, 255);
+          d[i+2] = clamp(avg + (b-avg)*1.18, 0, 255);
+        }
+      }
+      ctx.putImageData(img,0,0);
+    }
+
+    function draw(){
+      // deterministic “art blobs” each draw? keep stable: use fixed seed-ish approach
+      // We'll skip randomness inside drawBackground blobs by drawing simple stripes instead
+      drawBackgroundStable();
+      drawFace();
+      drawFrame();
+      applyFilter();
+    }
+
+    function drawBackgroundStable(){
+      // stable background (no random) for consistent download results
+      const bg = bgColorFromChoice();
+      if (bg.type === "solid"){
+        ctx.fillStyle = bg.value;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        // add subtle paper texture with lines
+        ctx.save();
+        ctx.globalAlpha = 0.08;
+        ctx.strokeStyle = "rgba(31,41,55,0.35)";
+        ctx.lineWidth = 3;
+        for (let y=40; y<canvas.height; y+=42){
+          ctx.beginPath();
+          ctx.moveTo(30, y);
+          ctx.lineTo(canvas.width-30, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        const g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+        g.addColorStop(0, "rgba(244,163,41,0.33)");
+        g.addColorStop(0.5, "rgba(43,182,180,0.28)");
+        g.addColorStop(1, "rgba(232,70,123,0.28)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        // soft blobs (fixed positions)
+        const blobs = [
+          {x:180,y:160,r:110,a:0.10},
+          {x:600,y:210,r:140,a:0.10},
+          {x:240,y:610,r:160,a:0.08},
+          {x:640,y:620,r:120,a:0.08},
+        ];
+        for (const b of blobs){
+          ctx.beginPath();
+          ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+          ctx.fillStyle = `rgba(255,255,255,${b.a})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    /***********************
+     * Buttons
+     ***********************/
+    document.getElementById("btnRandom").addEventListener("click", () => {
+      state.base = Math.random() < 0.5 ? 0 : 1;
+      // Random pick each category
+      for (const item of DB){
+        state.selections[item.id] = Math.floor(Math.random() * item.options.length);
+        selectHandles[item.id].value = String(state.selections[item.id]);
+      }
+      // Update base selector (first select in the grid)
+      formGrid.querySelector("select").value = String(state.base);
+
+      draw();
+      updateSummary();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.base = 0;
+      for (const item of DB){
+        state.selections[item.id] = 0;
+        selectHandles[item.id].value = "0";
+      }
+      formGrid.querySelector("select").value = "0";
+      hideChoices.checked = false;
+      showSummary.checked = true;
+
+      draw();
+      updateSummary();
+    });
+
+    document.getElementById("btnDownload").addEventListener("click", () => {
+      // Create a clean export (same canvas)
+      const a = document.createElement("a");
+      a.download = "prompt-a-selfie.png";
+      a.href = canvas.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      const lines = [];
+      lines.push(`Base: ${state.base === 0 ? "Boy" : "Girl"}`);
+      for (const item of DB){
+        const idx = state.selections[item.id];
+        lines.push(item.options[idx]);
+      }
+      const text = lines.join("\n");
+      try{
+        await navigator.clipboard.writeText(text);
+        flashTag("Copied!");
+      }catch(e){
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        flashTag("Copied!");
+      }
+    });
+
+    function flashTag(msg){
+      const old = decodeHint.textContent;
+      decodeHint.textContent = msg;
+      decodeHint.style.borderColor = "rgba(47,158,68,0.35)";
+      decodeHint.style.background = "rgba(47,158,68,0.10)";
+      setTimeout(() => {
+        decodeHint.textContent = old;
+        decodeHint.style.borderColor = "";
+        decodeHint.style.background = "";
+      }, 900);
+    }
+
+    /***********************
+     * Init
+     ***********************/
+    renderForm();
+    draw();
+    updateSummary();
+  </script>
+</body>
+</html>
